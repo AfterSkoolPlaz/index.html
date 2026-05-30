@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Guess The Number</title>
+<style>
+body{
+    font-family:Arial;
+    text-align:center;
+    margin-top:50px;
+}
+button{
+    padding:10px;
+    margin:5px;
+}
+#secretWin{
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<h1>Guess The Number!</h1>
+<p>Guess a number from 1 to 100</p>
+
+<input type="text" id="guessInput">
+<button onclick="checkGuess()">Guess</button>
+
+<p id="result"></p>
+<p>Guesses: <span id="count">0</span></p>
+
+<button id="secretWin" onclick="autoWin()">WIN</button>
+
+<script>
+
+let answer = Math.floor(Math.random()*100)+1;
+let guesses = 0;
+
+function checkGuess(){
+
+    let input = document.getElementById("guessInput").value;
+
+    if(input === "13/8"){
+        document.getElementById("result").innerHTML =
+        "SECRET FOUND! Answer is " + answer;
+        document.getElementById("secretWin").style.display = "inline";
+        return;
+    }
+
+    let guess = Number(input);
+
+    guesses++;
+    document.getElementById("count").innerText = guesses;
+
+    if(guess < answer){
+        document.getElementById("result").innerText =
+        "Too low!";
+    }
+    else if(guess > answer){
+        document.getElementById("result").innerText =
+        "Too high!";
+    }
+    else{
+
+        let rank = "";
+
+        if(guesses == 1)
+            rank = "GOD";
+        else if(guesses <= 3)
+            rank = "LEGEND";
+        else if(guesses <= 5)
+            rank = "MASTER";
+        else if(guesses <= 8)
+            rank = "PRO";
+        else if(guesses <= 12)
+            rank = "GOOD";
+        else
+            rank = "BEGINNER";
+
+        document.getElementById("result").innerHTML =
+        "🎉 You won!<br>Rank: " + rank +
+        "<br>Total Guesses: " + guesses;
+    }
+}
+
+function autoWin(){
+    guesses++;
+    document.getElementById("count").innerText = guesses;
+
+    document.getElementById("result").innerHTML =
+    "🎉 SECRET ENDING UNLOCKED! YOU WIN!";
+}
+
+</script>
+
+</body>
+</html>
