@@ -1,96 +1,258 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html><html lang="en">
 <head>
-<title>Guess The Number</title>
-<style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfterSkoolPlaz Ultimate Guess Game</title><style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
 body{
-    font-family:Arial;
-    text-align:center;
-    margin-top:50px;
+background:#111;
+color:white;
+min-height:100vh;
+padding:20px;
+transition:0.3s;
 }
+
+body.light{
+background:#f4f4f4;
+color:#111;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:20px;
+}
+
+.card{
+background:#1d1d1d;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+body.light .card{
+background:white;
+}
+
 button{
-    padding:10px;
-    margin:5px;
-}
-#secretWin{
-    display:none;
-}
-</style>
-</head>
-<body>
-
-<h1>Guess The Number!</h1>
-<p>Guess a number from 1 to 100</p>
-
-<input type="text" id="guessInput">
-<button onclick="checkGuess()">Guess</button>
-
-<p id="result"></p>
-<p>Guesses: <span id="count">0</span></p>
-
-<button id="secretWin" onclick="autoWin()">WIN</button>
-
-<script>
-
-let answer = Math.floor(Math.random()*100)+1;
-let guesses = 0;
-
-function checkGuess(){
-
-    let input = document.getElementById("guessInput").value;
-
-    if(input === "13/8"){
-        document.getElementById("result").innerHTML =
-        "SECRET FOUND! Answer is " + answer;
-        document.getElementById("secretWin").style.display = "inline";
-        return;
-    }
-
-    let guess = Number(input);
-
-    guesses++;
-    document.getElementById("count").innerText = guesses;
-
-    if(guess < answer){
-        document.getElementById("result").innerText =
-        "Too low!";
-    }
-    else if(guess > answer){
-        document.getElementById("result").innerText =
-        "Too high!";
-    }
-    else{
-
-        let rank = "";
-
-        if(guesses == 1)
-            rank = "GOD";
-        else if(guesses <= 3)
-            rank = "LEGEND";
-        else if(guesses <= 5)
-            rank = "MASTER";
-        else if(guesses <= 8)
-            rank = "PRO";
-        else if(guesses <= 12)
-            rank = "GOOD";
-        else
-            rank = "BEGINNER";
-
-        document.getElementById("result").innerHTML =
-        "🎉 You won!<br>Rank: " + rank +
-        "<br>Total Guesses: " + guesses;
-    }
+padding:10px 15px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
 }
 
-function autoWin(){
-    guesses++;
-    document.getElementById("count").innerText = guesses;
-
-    document.getElementById("result").innerHTML =
-    "🎉 SECRET ENDING UNLOCKED! YOU WIN!";
+input{
+padding:10px;
+border-radius:10px;
+border:none;
+width:100%;
+margin-top:10px;
+margin-bottom:10px;
 }
 
-</script>
+.menu-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
 
-</body>
+.menu-btn{
+width:100%;
+padding:15px;
+font-size:16px;
+}
+
+.coin-box{
+font-size:20px;
+font-weight:bold;
+}
+
+.username{
+font-size:22px;
+font-weight:bold;
+}
+
+.hidden{
+display:none;
+}
+
+.theme-switch{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.switch{
+width:60px;
+height:30px;
+background:#555;
+border-radius:30px;
+position:relative;
+cursor:pointer;
+}
+
+.switch-ball{
+width:24px;
+height:24px;
+background:white;
+border-radius:50%;
+position:absolute;
+top:3px;
+left:3px;
+transition:0.3s;
+}
+
+.light .switch-ball{
+left:33px;
+}
+
+#result{
+margin-top:15px;
+font-size:20px;
+font-weight:bold;
+}
+
+.achievement{
+padding:8px;
+margin-top:5px;
+border-radius:10px;
+background:#333;
+}
+
+.shop-item{
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+background:#333;
+}
+
+.animal{
+font-size:40px;
+padding:10px;
+}
+
+.secret-ending{
+font-size:22px;
+font-weight:bold;
+color:gold;
+margin-top:10px;
+}
+
+footer{
+margin-top:25px;
+text-align:center;
+opacity:0.7;
+}
+
+</style></head><body><div class="topbar"><div>
+<div class="username" id="usernameDisplay">
+Player
+</div><div class="coin-box">
+🪙 <span id="coins">0</span>
+</div>
+</div><div class="theme-switch">🌞
+
+<div class="switch" onclick="toggleTheme()">
+<div class="switch-ball"></div>
+</div>🌙
+
+</div></div><div class="card"><h2>👤 Username</h2><input
+type="text"
+id="usernameInput"
+placeholder="Enter Username">
+
+<button onclick="changeUsername()">
+Change Username
+</button><p>
+Free changes left:
+<span id="freeChanges">3</span>
+</p></div><div class="card"><h2>🎯 Guess The Number</h2><p>Guess a number from 1 to 100</p><input
+type="text"
+id="guessInput"
+placeholder="Enter Guess">
+
+<button onclick="checkGuess()">
+Guess
+</button><div id="result"></div><p>
+Guesses:
+<span id="guessCount">0</span>
+</p><button
+id="resetBtn"
+class="hidden"
+onclick="resetGame()">
+🔄 New Game
+</button>
+
+</div><div class="card"><h2>🎮 Menu</h2><div class="menu-grid"><button
+class="menu-btn"
+onclick="openAchievements()">
+🏆 Achievements
+</button>
+
+<button
+class="menu-btn"
+onclick="openShop()">
+🛒 Shop
+</button>
+
+<button
+class="menu-btn"
+onclick="openAnimals()">
+🐾 Animals
+</button>
+
+<button
+class="menu-btn"
+onclick="openStats()">
+📊 Stats
+</button>
+
+</div></div><div
+class="card hidden"
+id="achievementPanel"><h2>🏆 Achievements</h2><div id="achievementList"></div></div><div
+class="card hidden"
+id="shopPanel"><h2>🛒 Shop</h2><p>
+Refresh Cost:
+50 Coins
+</p><p>
+Auto Refresh:
+2 Hours
+</p><div id="shopItems"></div></div><div
+class="card hidden"
+id="animalPanel"><h2>🐾 Animal Collection</h2><div id="animalCollection"><div class="animal">🐭</div>
+<div class="animal">🐰</div>
+<div class="animal">🐺</div>
+<div class="animal">🦊</div>
+<div class="animal">🐯</div>
+<div class="animal">🦁</div>
+<div class="animal">🐲</div>
+<div class="animal">👑</div></div></div><div
+class="card hidden"
+id="statsPanel"><h2>📊 Statistics</h2><p>Total Wins: <span id="wins">0</span></p><p>Total Coins Earned:
+<span id="earnedCoins">0</span></p><p>Animals Collected:
+<span id="animalCount">0</span></p></div><footer>AfterSkoolPlaz Ultimate Guess Game
+
+</footer><script>
+
+/*
+PART 1A COMPLETE
+
+DO NOT ADD ANYTHING HERE.
+
+PART 1B JAVASCRIPT
+WILL REPLACE THIS SCRIPT
+SECTION COMPLETELY.
+*/
+
+</script></body>
 </html>
