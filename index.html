@@ -1,584 +1,119 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AfterSkoolPlaz Ultimate Guess Game</title><style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial,sans-serif;
-}
-
-body{
-background:#111;
-color:white;
-min-height:100vh;
-padding:20px;
-transition:0.3s;
-}
-
-body.light{
-background:#f4f4f4;
-color:#111;
-}
-
-.topbar{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-margin-bottom:20px;
-}
-
-.card{
-background:#1d1d1d;
-padding:15px;
-border-radius:15px;
-margin-bottom:15px;
-}
-
-body.light .card{
-background:white;
-}
-
-button{
-padding:10px 15px;
-border:none;
-border-radius:10px;
-cursor:pointer;
-font-weight:bold;
-}
-
-input{
-padding:10px;
-border-radius:10px;
-border:none;
-width:100%;
-margin-top:10px;
-margin-bottom:10px;
-}
-
-.menu-grid{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:10px;
-}
-
-.menu-btn{
-width:100%;
-padding:15px;
-font-size:16px;
-}
-
-.coin-box{
-font-size:20px;
-font-weight:bold;
-}
-
-.username{
-font-size:22px;
-font-weight:bold;
-}
-
-.hidden{
-display:none;
-}
-
-.theme-switch{
-display:flex;
-align-items:center;
-gap:10px;
-}
-
-.switch{
-width:60px;
-height:30px;
-background:#555;
-border-radius:30px;
-position:relative;
-cursor:pointer;
-}
-
-.switch-ball{
-width:24px;
-height:24px;
-background:white;
-border-radius:50%;
-position:absolute;
-top:3px;
-left:3px;
-transition:0.3s;
-}
-
-.light .switch-ball{
-left:33px;
-}
-
-#result{
-margin-top:15px;
-font-size:20px;
-font-weight:bold;
-}
-
-.achievement{
-padding:8px;
-margin-top:5px;
-border-radius:10px;
-background:#333;
-}
-
-.shop-item{
-padding:10px;
-margin-top:10px;
-border-radius:10px;
-background:#333;
-}
-
-.animal{
-font-size:40px;
-padding:10px;
-}
-
-.secret-ending{
-font-size:22px;
-font-weight:bold;
-color:gold;
-margin-top:10px;
-}
-
-footer{
-margin-top:25px;
-text-align:center;
-opacity:0.7;
-}
-
-</style></head><body><div class="topbar"><div>
-<div class="username" id="usernameDisplay">
-Player
-</div><div class="coin-box">
-🪙 <span id="coins">0</span>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AfterSkoolPlaz Ultimate Guess Game</title>
+<style>
+body{font-family:Arial;margin:20px;background:#111;color:#fff}
+body.light{background:#f4f4f4;color:#111}
+.card{border:1px solid #666;padding:12px;border-radius:12px;margin:10px 0}
+button{padding:8px 12px;margin:4px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>AfterSkoolPlaz Ultimate Guess Game</h1>
+<button onclick="toggleTheme()">🌞/🌙 Theme</button>
+<div class="card">
+Username: <span id="user">Player</span><br>
+Coins: <span id="coins">0</span><br>
+<input id="nameInput" placeholder="New username">
+<button onclick="changeName()">Change Name</button>
 </div>
-</div><div class="theme-switch">🌞
 
-<div class="switch" onclick="toggleTheme()">
-<div class="switch-ball"></div>
-</div>🌙
+<div class="card">
+<h3>Guess 1-100</h3>
+<input id="guess">
+<button onclick="guessNum()">Guess</button>
+<p id="result"></p>
+<button id="resetBtn" class="hidden" onclick="resetGame()">New Game</button>
+</div>
 
-</div></div><div class="card"><h2>👤 Username</h2><input
-type="text"
-id="usernameInput"
-placeholder="Enter Username">
+<div class="card">
+<h3>Animals</h3>
+<p>Inventory: <span id="inv"></span></p>
+<button onclick="merge()">Merge First Two</button>
+<p id="mergeResult"></p>
+</div>
 
-<button onclick="changeUsername()">
-Change Username
-</button><p>
-Free changes left:
-<span id="freeChanges">3</span>
-</p></div><div class="card"><h2>🎯 Guess The Number</h2><p>Guess a number from 1 to 100</p><input
-type="text"
-id="guessInput"
-placeholder="Enter Guess">
+<div class="card">
+<h3>Shop</h3>
+<button onclick="buyMouse()">Buy Mouse (25 coins)</button>
+</div>
 
-<button onclick="checkGuess()">
-Guess
-</button><div id="result"></div><p>
-Guesses:
-<span id="guessCount">0</span>
-</p><button
-id="resetBtn"
-class="hidden"
-onclick="resetGame()">
-🔄 New Game
-</button>
+<script>
+let answer=Math.floor(Math.random()*100)+1;
+let coins=+(localStorage.coins||0);
+let inv=JSON.parse(localStorage.inv||'["🐭","🐭"]');
+let user=localStorage.user||"Player";
 
-</div><div class="card"><h2>🎮 Menu</h2><div class="menu-grid"><button
-class="menu-btn"
-onclick="openAchievements()">
-🏆 Achievements
-</button>
-
-<button
-class="menu-btn"
-onclick="openShop()">
-🛒 Shop
-</button>
-
-<button
-class="menu-btn"
-onclick="openAnimals()">
-🐾 Animals
-</button>
-
-<button
-class="menu-btn"
-onclick="openStats()">
-📊 Stats
-</button>
-
-</div></div><div
-class="card hidden"
-id="achievementPanel"><h2>🏆 Achievements</h2><div id="achievementList"></div></div><div
-class="card hidden"
-id="shopPanel"><h2>🛒 Shop</h2><p>
-Refresh Cost:
-50 Coins
-</p><p>
-Auto Refresh:
-2 Hours
-</p><div id="shopItems"></div></div><div
-class="card hidden"
-id="animalPanel"><h2>🐾 Animal Collection</h2><div id="animalCollection"><div class="animal">🐭</div>
-<div class="animal">🐰</div>
-<div class="animal">🐺</div>
-<div class="animal">🦊</div>
-<div class="animal">🐯</div>
-<div class="animal">🦁</div>
-<div class="animal">🐲</div>
-<div class="animal">👑</div></div></div><div
-class="card hidden"
-id="statsPanel"><h2>📊 Statistics</h2><p>Total Wins: <span id="wins">0</span></p><p>Total Coins Earned:
-<span id="earnedCoins">0</span></p><p>Animals Collected:
-<span id="animalCount">0</span></p></div><footer>AfterSkoolPlaz Ultimate Guess Game
-
-</footer><script>
-
-let answer = Math.floor(Math.random()*100)+1;
-
-let coins = Number(localStorage.getItem("coins")) || 0;
-let wins = Number(localStorage.getItem("wins")) || 0;
-let earnedCoins = Number(localStorage.getItem("earnedCoins")) || 0;
-let freeChanges = Number(localStorage.getItem("freeChanges")) || 3;
-let guesses = 0;
-
-let username =
-localStorage.getItem("username") || "Player";
-
-let achievements =
-JSON.parse(
-localStorage.getItem("achievements")
-|| "[]"
-);
-
-document.getElementById("coins").innerText = coins;
-document.getElementById("wins").innerText = wins;
-document.getElementById("earnedCoins").innerText = earnedCoins;
-document.getElementById("freeChanges").innerText = freeChanges;
-document.getElementById("usernameDisplay").innerText = username;
-
-function saveGame(){
-
-localStorage.setItem("coins",coins);
-localStorage.setItem("wins",wins);
-localStorage.setItem("earnedCoins",earnedCoins);
-localStorage.setItem("freeChanges",freeChanges);
-localStorage.setItem("username",username);
-
-localStorage.setItem(
-"achievements",
-JSON.stringify(achievements)
-);
-
+function save(){
+ localStorage.coins=coins;
+ localStorage.inv=JSON.stringify(inv);
+ localStorage.user=user;
 }
+
+function refresh(){
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('inv').textContent=inv.join(" ");
+ document.getElementById('user').textContent=user;
+}
+refresh();
 
 function toggleTheme(){
-
-document.body.classList.toggle("light");
-
-localStorage.setItem(
-"theme",
-document.body.classList.contains("light")
-? "light"
-: "dark"
-);
-
+ document.body.classList.toggle('light');
 }
 
-if(localStorage.getItem("theme")==="light"){
-document.body.classList.add("light");
+function changeName(){
+ let n=document.getElementById('nameInput').value.trim();
+ if(n){user=n;save();refresh();}
 }
 
-function unlockAchievement(name){
-
-if(!achievements.includes(name)){
-
-achievements.push(name);
-
-let div =
-document.createElement("div");
-
-div.className = "achievement";
-
-div.innerText =
-"🏆 " + name;
-
-document
-.getElementById("achievementList")
-.appendChild(div);
-
-saveGame();
-
-}
-
-}
-
-achievements.forEach(a=>{
-
-let div =
-document.createElement("div");
-
-div.className = "achievement";
-
-div.innerText =
-"🏆 " + a;
-
-document
-.getElementById("achievementList")
-.appendChild(div);
-
-});
-
-function addCoins(amount){
-
-coins += amount;
-earnedCoins += amount;
-
-document.getElementById("coins").innerText = coins;
-document.getElementById("earnedCoins").innerText = earnedCoins;
-
-saveGame();
-
-}
-
-function changeUsername(){
-
-let newName =
-document.getElementById("usernameInput").value;
-
-if(newName.trim()===""){
-return;
-}
-
-if(freeChanges>0){
-
-freeChanges--;
-
-}
-else{
-
-if(coins<300){
-
-alert(
-"Need 300 coins to change username."
-);
-
-return;
-
-}
-
-coins-=300;
-
-}
-
-username = newName;
-
-document.getElementById("usernameDisplay").innerText =
-username;
-
-document.getElementById("coins").innerText =
-coins;
-
-document.getElementById("freeChanges").innerText =
-freeChanges;
-
-saveGame();
-
-}
-
-function checkGuess(){
-
-let input =
-document.getElementById("guessInput").value;
-
-if(input==="13/8"){
-
-unlockAchievement(
-"Secret Hunter"
-);
-
-document.getElementById("result").innerHTML =
-"🔐 Answer is " + answer;
-
-return;
-
-}
-
-if(input.toLowerCase()==="rcb"){
-
-addCoins(50);
-
-unlockAchievement(
-"RCB Fan"
-);
-
-document.getElementById("result").innerHTML =
-"🏏 Secret Ending Unlocked";
-
-return;
-
-}
-
-if(input.toLowerCase()==="pere"){
-
-addCoins(50);
-
-unlockAchievement(
-"Pere Explorer"
-);
-
-document.getElementById("result").innerHTML =
-"🕵 Secret Ending Unlocked";
-
-return;
-
-}
-
-if(input.toLowerCase()==="supernova"){
-
-addCoins(1000);
-
-unlockAchievement(
-"⭐ Star Maker"
-);
-
-document.getElementById("result").innerHTML =
-"🌟 SUPERNOVA ACTIVATED";
-
-return;
-
-}
-
-let guess = Number(input);
-
-guesses++;
-
-document.getElementById("guessCount").innerText =
-guesses;
-
-if(guess<answer){
-
-document.getElementById("result").innerHTML =
-"⬆ Higher";
-
-}
-else if(guess>answer){
-
-document.getElementById("result").innerHTML =
-"⬇ Lower";
-
-}
-else{
-
-wins++;
-
-document.getElementById("wins").innerText =
-wins;
-
-let reward =
-Math.max(
-25-(guesses-1)*2,
-5
-);
-
-addCoins(reward);
-
-document.getElementById("result").innerHTML =
-"🎉 Correct! +" +
-reward +
-" coins";
-
-document.getElementById("resetBtn")
-.classList.remove("hidden");
-
-unlockAchievement(
-"First Win"
-);
-
-if(guesses<=5){
-
-unlockAchievement(
-"Speed Guesser"
-);
-
-addCoins(25);
-
-}
-
-if(coins>=100){
-
-unlockAchievement(
-"Rich Player"
-);
-
-}
-
-saveGame();
-
-}
-
+function guessNum(){
+ let v=document.getElementById('guess').value;
+
+ if(v==="13/8"){document.getElementById('result').textContent="Answer: "+answer;return;}
+ if(v.toLowerCase()==="rcb"){coins+=50;save();refresh();document.getElementById('result').textContent="RCB secret!";return;}
+ if(v.toLowerCase()==="pere"){coins+=50;save();refresh();document.getElementById('result').textContent="Pere secret!";return;}
+ if(v.toLowerCase()==="supernova"){coins+=1000;save();refresh();document.getElementById('result').textContent="Supernova!";return;}
+
+ let g=Number(v);
+ if(g<answer) document.getElementById('result').textContent="Higher";
+ else if(g>answer) document.getElementById('result').textContent="Lower";
+ else{
+   coins+=25;
+   save(); refresh();
+   document.getElementById('result').textContent="You won! +25 coins";
+   document.getElementById('resetBtn').classList.remove('hidden');
+ }
 }
 
 function resetGame(){
-
-answer =
-Math.floor(Math.random()*100)+1;
-
-guesses = 0;
-
-document.getElementById("guessCount")
-.innerText = "0";
-
-document.getElementById("guessInput")
-.value = "";
-
-document.getElementById("result")
-.innerHTML = "";
-
-document.getElementById("resetBtn")
-.classList.add("hidden");
-
+ answer=Math.floor(Math.random()*100)+1;
+ document.getElementById('result').textContent="";
+ document.getElementById('resetBtn').classList.add('hidden');
 }
 
-function openAchievements(){
+const merges={
+ "🐭🐭":"🐰","🐰🐰":"🐺","🐺🐺":"🦊","🦊🦊":"🐯",
+ "🐯🐯":"🦁","🦁🦁":"🐲","🐲🐲":"👑",
+ "🐲🐯":"⭐"
+};
 
-document.getElementById("achievementPanel")
-.classList.toggle("hidden");
-
+function merge(){
+ if(inv.length<2) return;
+ let a=inv.shift(), b=inv.shift();
+ let r=merges[a+b]||merges[b+a];
+ if(r){inv.push(r); document.getElementById('mergeResult').textContent=a+"+"+b+"="+r;}
+ else {inv.push(a,b); document.getElementById('mergeResult').textContent="No merge";}
+ save(); refresh();
 }
 
-function openShop(){
-
-document.getElementById("shopPanel")
-.classList.toggle("hidden");
-
+function buyMouse(){
+ if(coins<25){alert("Need 25 coins");return;}
+ coins-=25; inv.push("🐭"); save(); refresh();
 }
-
-function openAnimals(){
-
-document.getElementById("animalPanel")
-.classList.toggle("hidden");
-
-}
-
-function openStats(){
-
-document.getElementById("statsPanel")
-.classList.toggle("hidden");
-
-}
-
-saveGame();
-
-</script></body>
+</script>
+</body>
 </html>
